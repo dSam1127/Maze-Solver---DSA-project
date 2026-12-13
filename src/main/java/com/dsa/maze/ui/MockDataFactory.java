@@ -66,6 +66,6 @@ public class MockDataFactory {
         }
 
         int cost = grid.pathCost(path);
-        return new SolverResult(algorithmName, true, visited, path, cost, visited.size(), 450_000L);
+        return new SolverResult(algorithmName, true, visited, path, cost, 450_000L);
     }
 }

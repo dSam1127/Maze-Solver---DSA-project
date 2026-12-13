@@ -16,7 +16,7 @@ public class MainFrame extends JFrame implements GameListener {
     private final JPanel centerContainer = new JPanel(new GridLayout(1, 1, 8, 0));
     private final JLabel statusLabel = new JLabel("Trạng thái: EDIT");
 
-    private final AnimationController animationController;
+    private AnimationController animationController;
     private Grid currentGrid;
 
     public MainFrame() {
