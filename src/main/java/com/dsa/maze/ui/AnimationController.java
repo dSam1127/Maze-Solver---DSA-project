@@ -8,65 +8,91 @@ import java.util.Collections;
 import java.util.List;
 
 public class AnimationController {
+    private final Runnable onFrameChanged;
+    private final Timer swingTimer;
+
     private SolverResult primaryResult;
     private SolverResult secondaryResult;
+
     private int currentStep;
+    private int speedDelayMs = 40;
     private boolean playing;
-    private int delayMs = 30;
 
-    private final Timer timer;
-    private final Runnable onTickCallback;
-
-    public AnimationController(Runnable onTickCallback) {
-        this.onTickCallback = onTickCallback;
-        this.timer = new Timer(delayMs, e -> {
-            if (!stepForward()) {
-                pause();
-            }
-        });
+    public AnimationController(Runnable onFrameChanged) {
+        this.onFrameChanged = onFrameChanged != null ? onFrameChanged : () -> {};
+        this.swingTimer = new Timer(this.speedDelayMs, e -> advanceTick());
     }
 
-    public void loadResults(SolverResult primary, SolverResult secondary) {
+    public void loadResults(SolverResult first, SolverResult second) {
         pause();
-        this.primaryResult = primary;
-        this.secondaryResult = secondary;
+        this.primaryResult = first;
+        this.secondaryResult = second;
         this.currentStep = 0;
-        notifyTick();
+        notifyFrameChanged();
     }
 
     public void play() {
-        if (primaryResult == null) return;
-        if (isFinished()) {
+        if (getTotalSteps() == 0) {
+            return;
+        }
+        if (currentStep >= getTotalSteps()) {
             currentStep = 0;
         }
         playing = true;
-        timer.start();
+        swingTimer.setDelay(speedDelayMs);
+        if (!swingTimer.isRunning()) {
+            swingTimer.start();
+        }
+        notifyFrameChanged();
     }
 
     public void pause() {
         playing = false;
-        timer.stop();
+        if (swingTimer.isRunning()) {
+            swingTimer.stop();
+        }
+    }
+
+    public void stepForward() {
+        pause();
+        int maxSteps = getTotalSteps();
+        if (maxSteps == 0) {
+            return;
+        }
+        if (currentStep < maxSteps) {
+            currentStep++;
+            notifyFrameChanged();
+        }
     }
 
     public void reset() {
         pause();
         currentStep = 0;
-        notifyTick();
+        notifyFrameChanged();
     }
 
-    public boolean stepForward() {
+    public boolean advanceTick() {
         int maxSteps = getTotalSteps();
         if (currentStep < maxSteps) {
             currentStep++;
-            notifyTick();
-            return currentStep < maxSteps;
+            notifyFrameChanged();
+            if (currentStep >= maxSteps) {
+                pause();
+                return false;
+            }
+            return true;
         }
+        pause();
         return false;
     }
 
     public void setSpeedDelay(int delayMs) {
-        this.delayMs = Math.max(1, delayMs);
-        this.timer.setDelay(this.delayMs);
+        this.speedDelayMs = Math.max(5, delayMs);
+        swingTimer.setDelay(this.speedDelayMs);
+    }
+
+    public int getSpeedDelay() {
+        return speedDelayMs;
     }
 
     public int getCurrentStep() {
@@ -78,41 +104,44 @@ public class AnimationController {
     }
 
     public int getTotalSteps() {
-        int s1 = getResultSteps(primaryResult);
-        int s2 = getResultSteps(secondaryResult);
-        return Math.max(s1, s2);
+        int steps1 = stepsFor(primaryResult);
+        int steps2 = stepsFor(secondaryResult);
+        return Math.max(steps1, steps2);
     }
 
-    public boolean isFinished() {
-        return currentStep >= getTotalSteps();
-    }
-
-    public List<Position> getVisibleVisited(boolean isPrimary) {
-        SolverResult res = isPrimary ? primaryResult : secondaryResult;
-        if (res == null || res.getVisitedOrder() == null) return Collections.emptyList();
-        int count = Math.min(currentStep, res.getVisitedOrder().size());
-        return res.getVisitedOrder().subList(0, count);
-    }
-
-    public List<Position> getVisiblePath(boolean isPrimary) {
-        SolverResult res = isPrimary ? primaryResult : secondaryResult;
-        if (res == null || !res.isFound() || res.getPath() == null) return Collections.emptyList();
-        int visitedSize = res.getVisitedOrder().size();
-        if (currentStep <= visitedSize) return Collections.emptyList();
-        int pathCount = Math.min(currentStep - visitedSize, res.getPath().size());
-        return res.getPath().subList(0, pathCount);
-    }
-
-    private int getResultSteps(SolverResult res) {
-        if (res == null) return 0;
-        int v = (res.getVisitedOrder() != null) ? res.getVisitedOrder().size() : 0;
-        int p = (res.isFound() && res.getPath() != null) ? res.getPath().size() : 0;
-        return v + p;
-    }
-
-    private void notifyTick() {
-        if (onTickCallback != null) {
-            onTickCallback.run();
+    public List<Position> getVisibleVisited(boolean primary) {
+        SolverResult result = primary ? primaryResult : secondaryResult;
+        if (result == null || result.getVisitedOrder() == null) {
+            return Collections.emptyList();
         }
+        List<Position> visited = result.getVisitedOrder();
+        int end = Math.min(currentStep, visited.size());
+        return visited.subList(0, end);
+    }
+
+    public List<Position> getVisiblePath(boolean primary) {
+        SolverResult result = primary ? primaryResult : secondaryResult;
+        if (result == null || !result.isFound() || result.getPath() == null) {
+            return Collections.emptyList();
+        }
+        List<Position> visited = result.getVisitedOrder();
+        int visitedCount = visited != null ? visited.size() : 0;
+        if (currentStep < visitedCount) {
+            return Collections.emptyList();
+        }
+        return result.getPath();
+    }
+
+    private int stepsFor(SolverResult result) {
+        if (result == null) {
+            return 0;
+        }
+        int visitedCount = result.getVisitedOrder() != null ? result.getVisitedOrder().size() : 0;
+        int pathCount = (result.isFound() && result.getPath() != null && !result.getPath().isEmpty()) ? 1 : 0;
+        return visitedCount + pathCount;
+    }
+
+    private void notifyFrameChanged() {
+        onFrameChanged.run();
     }
 }

@@ -4,12 +4,24 @@ import com.dsa.maze.analytics.ComparisonResult;
 import com.dsa.maze.game.GameListener;
 import com.dsa.maze.game.GameState;
 import com.dsa.maze.model.Grid;
+import com.dsa.maze.model.Position;
 import com.dsa.maze.model.SolverResult;
 
-import javax.swing.*;
-import java.awt.*;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
+import java.awt.BorderLayout;
+import java.awt.GridLayout;
+import java.util.Set;
+import java.util.function.Consumer;
 
 public class MainFrame extends JFrame implements GameListener {
+    @FunctionalInterface
+    public interface GenerateRequestHandler {
+        void onGenerateRequested(int size, double loopRatio, double terrainRatio);
+    }
+
     private final MazePanel primaryMazePanel = new MazePanel();
     private final MazePanel secondaryMazePanel = new MazePanel();
     private final ControlPanel controlPanel = new ControlPanel();
@@ -18,13 +30,17 @@ public class MainFrame extends JFrame implements GameListener {
 
     private AnimationController animationController;
     private Grid currentGrid;
+    private GameState currentState = GameState.EDIT;
+
+    private GenerateRequestHandler generateRequestHandler;
+    private Consumer<String> solveRequestHandler;
 
     public MainFrame() {
         super("Maze Solver DSA - Visualization");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLayout(new BorderLayout(8, 8));
 
-        animationController = new AnimationController(() -> {
+        this.animationController = new AnimationController(() -> {
             primaryMazePanel.updateAnimationFrame(
                     animationController.getVisibleVisited(true),
                     animationController.getVisiblePath(true)
@@ -53,6 +69,21 @@ public class MainFrame extends JFrame implements GameListener {
         setLocationRelativeTo(null);
     }
 
+    public void setGenerateRequestHandler(GenerateRequestHandler handler) {
+        this.generateRequestHandler = handler;
+    }
+
+    public void setSolveRequestHandler(Consumer<String> handler) {
+        this.solveRequestHandler = handler;
+    }
+
+    public void updateFogOfWar(Set<Position> revealed, Position playerPos) {
+        primaryMazePanel.setFogOfWar(revealed, playerPos);
+        if (controlPanel.compareModeCheck.isSelected()) {
+            secondaryMazePanel.setFogOfWar(revealed, playerPos);
+        }
+    }
+
     private void bindEvents() {
         controlPanel.brushCombo.addActionListener(e -> {
             String selected = (String) controlPanel.brushCombo.getSelectedItem();
@@ -68,6 +99,9 @@ public class MainFrame extends JFrame implements GameListener {
                 centerContainer.setLayout(new GridLayout(1, 2, 8, 0));
                 centerContainer.add(primaryMazePanel);
                 centerContainer.add(secondaryMazePanel);
+                if (currentGrid != null) {
+                    secondaryMazePanel.setGrid(currentGrid.copy());
+                }
             } else {
                 centerContainer.setLayout(new GridLayout(1, 1));
                 centerContainer.add(primaryMazePanel);
@@ -76,12 +110,31 @@ public class MainFrame extends JFrame implements GameListener {
             centerContainer.repaint();
         });
 
+        controlPanel.generateBtn.addActionListener(e -> {
+            int size = controlPanel.getSelectedMazeSize();
+            double loopRatio = controlPanel.getLoopRatio();
+            double terrainRatio = controlPanel.getTerrainRatio();
+            if (generateRequestHandler != null) {
+                generateRequestHandler.onGenerateRequested(size, loopRatio, terrainRatio);
+            } else {
+                onGridChanged(MockDataFactory.createSampleGrid());
+                onStateChanged(GameState.READY);
+            }
+        });
+
         controlPanel.playBtn.addActionListener(e -> {
+            String primaryAlgo = (String) controlPanel.algoCombo.getSelectedItem();
             if (animationController.getTotalSteps() == 0 && currentGrid != null) {
-                String a1 = (String) controlPanel.algoCombo.getSelectedItem();
-                SolverResult r1 = MockDataFactory.createSampleResult(a1, currentGrid);
+                if (solveRequestHandler != null) {
+                    solveRequestHandler.accept(primaryAlgo);
+                    return;
+                }
+                SolverResult r1 = MockDataFactory.createSampleResult(primaryAlgo, currentGrid);
                 SolverResult r2 = controlPanel.compareModeCheck.isSelected()
-                        ? MockDataFactory.createSampleResult((String) controlPanel.secondAlgoCombo.getSelectedItem(), currentGrid)
+                        ? MockDataFactory.createSampleResult(
+                        (String) controlPanel.secondAlgoCombo.getSelectedItem(),
+                        currentGrid
+                )
                         : null;
                 animationController.loadResults(r1, r2);
             }
@@ -117,8 +170,9 @@ public class MainFrame extends JFrame implements GameListener {
 
     @Override
     public void onStateChanged(GameState state) {
+        this.currentState = state;
         primaryMazePanel.setGameState(state);
-        statusLabel.setText("Trạng thái: " + state);
+        statusLabel.setText("Trạng thái: " + currentState);
     }
 
     @Override
