@@ -12,12 +12,12 @@ public class SolverResult {
 
     public SolverResult(String algorithmName, boolean found, List<Position> visitedOrder,
                         List<Position> path, int totalCost, long executionTimeNanos) {
-        this.algorithmName = algorithmName;
+        this.algorithmName = algorithmName == null ? "" : algorithmName;
         this.found = found;
-        this.visitedOrder = List.copyOf(visitedOrder);
-        this.path = List.copyOf(path);
-        this.totalCost = totalCost;
-        this.executionTimeNanos = executionTimeNanos;
+        this.visitedOrder = visitedOrder == null ? List.of() : List.copyOf(visitedOrder);
+        this.path = path == null ? List.of() : List.copyOf(path);
+        this.totalCost = found ? totalCost : 0;
+        this.executionTimeNanos = Math.max(0L, executionTimeNanos);
     }
 
     public static SolverResult notFound(String algorithmName, List<Position> visitedOrder, long executionTimeNanos) {
