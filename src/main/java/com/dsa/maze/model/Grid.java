@@ -2,6 +2,7 @@ package com.dsa.maze.model;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class Grid {
     public static final int[][] DIRECTIONS = {{-1, 0}, {0, 1}, {1, 0}, {0, -1}};
@@ -55,7 +56,7 @@ public class Grid {
     }
 
     public boolean inBounds(Position p) {
-        return p.row() >= 0 && p.row() < rows && p.col() >= 0 && p.col() < cols;
+        return p != null && p.row() >= 0 && p.row() < rows && p.col() >= 0 && p.col() < cols;
     }
 
     public CellType getType(Position p) {
@@ -65,6 +66,7 @@ public class Grid {
 
     public void setType(Position p, CellType type) {
         requireInBounds(p);
+        Objects.requireNonNull(type, "CellType must not be null");
         cells[p.row()][p.col()] = type;
     }
 
@@ -77,6 +79,7 @@ public class Grid {
     }
 
     public List<Position> neighbors(Position p) {
+        requireInBounds(p);
         List<Position> result = new ArrayList<>(4);
         for (int[] d : DIRECTIONS) {
             Position next = new Position(p.row() + d[0], p.col() + d[1]);
@@ -88,6 +91,9 @@ public class Grid {
     }
 
     public int pathCost(List<Position> path) {
+        if (path == null || path.size() <= 1) {
+            return 0;
+        }
         int total = 0;
         for (int i = 1; i < path.size(); i++) {
             total += getCost(path.get(i));
