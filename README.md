@@ -1,60 +1,60 @@
 # Maze Solver — DSA Project (Java 17 & Swing)
 
-Ứng dụng trực quan hóa và so sánh các thuật toán tìm đường trong mê cung có trọng số địa hình, xây dựng hoàn toàn bằng **Java 17**, **Java Swing**, **Maven** và **JUnit 5**.
+An interactive application for visualizing and comparing pathfinding algorithms in weighted-terrain mazes, built with **Java 17**, **Java Swing**, **Maven**, and **JUnit 5**.
 
-## Tính năng chính
-- **Algorithm Visualizer (4 thuật toán)**: Trực quan hóa từng bước mở rộng (`visitedOrder`) và đường đi cuối cùng (`path`) cho **BFS**, **DFS**, **Dijkstra** và **A\*** (heuristic Manhattan).
-- **Điều khiển từng bước (Step Controls)**: Hỗ trợ `Play`, `Pause`, `Step Forward`, `Reset` và thanh trượt chỉnh tốc độ thời gian thực.
-- **Sinh mê cung & 4 Bản đồ mẫu**:
-  - `MazeGenerator`: Recursive Backtracker dạng lặp (dùng `Deque`, không đệ quy), làm tròn kích thước chẵn lên lẻ, phá tường theo `loopRatio` để tạo nhiều đường đi và phân bổ địa hình `MUD`/`WATER` theo `terrainRatio`.
-  - `MapPresets`: 4 kịch bản demo cố định (`Standard Maze`, `Dead-End Trap`, `Weighted Swamp`, `Blocked Maze`).
-- **Tương tác chỉnh sửa bản đồ**: Click/kéo chuột để bật/tắt tường `WALL`, tô địa hình `MUD` (3), `WATER` (5), `EMPTY` (1) hoặc kéo `START`/`GOAL` trực tiếp trên lưới.
-- **So sánh song song (Side-by-Side Comparison)**: Chạy đồng bộ animation 2 thuật toán trên cùng bản đồ và thống kê chênh lệch (`Nodes Explored`, `Path Length`, `Total Cost`, thời gian trung bình đổi sang `ms`).
-- **Chế độ chơi thủ công & Sương mù (Manual Play + Fog of War)**: Di chuyển nhân vật bằng phím **WASD / Arrow keys**, hỗ trợ bật/tắt **Fog of War (bán kính 2)** và đối chiếu tổng chi phí người chơi với đường tối ưu của `Dijkstra` khi chạm đích.
+## Key Features
+- **Algorithm Visualizer (4 Algorithms)**: Visualizes step-by-step cell exploration (`visitedOrder`) and the final path (`path`) for **BFS**, **DFS**, **Dijkstra**, and **A\*** (Manhattan heuristic).
+- **Step Controls**: Supports `Play`, `Pause`, `Step Forward`, `Reset`, and a real-time animation speed slider.
+- **Maze Generation & 4 Preset Maps**:
+  - `MazeGenerator`: Iterative Recursive Backtracker (using `Deque`, non-recursive), rounds even dimensions up to odd, removes walls based on `loopRatio` to create multiple routes, and scatters `MUD`/`WATER` terrain based on `terrainRatio`.
+  - `MapPresets`: 4 fixed demo scenarios (`Standard Maze`, `Dead-End Trap`, `Weighted Swamp`, `Blocked Maze`).
+- **Interactive Map Editing**: Click or drag with the mouse to toggle `WALL` cells, paint `MUD` (3), `WATER` (5), or `EMPTY` (1) terrain, or drag `START`/`GOAL` directly on the grid.
+- **Side-by-Side Comparison**: Runs synchronized animations for 2 algorithms on the same map and reports metric differences (`Nodes Explored`, `Path Length`, `Total Cost`, and averaged execution time in `ms`).
+- **Manual Play & Fog of War**: Move the player manually with **WASD / Arrow keys**, toggle **Fog of War (radius 2)**, and compare the player's total cost against `Dijkstra`'s optimal path upon reaching the goal.
 
-## Trọng số địa hình
+## Terrain Weights
 
-| Loại ô | Trọng số | Khả năng đi qua |
+| Cell Type | Weight | Walkable |
 | :--- | :---: | :---: |
-| `EMPTY` | `1` | Có |
-| `MUD` | `3` | Có |
-| `WATER` | `5` | Có |
-| `WALL` | `-1` | Không |
+| `EMPTY` | `1` | Yes |
+| `MUD` | `3` | Yes |
+| `WATER` | `5` | Yes |
+| `WALL` | `-1` | No |
 
-> Chi phí được tính khi bước vào ô (không tính ô `START`), đảm bảo tổng chi phí của đường đi bằng `grid.pathCost(path)`.
+> Movement cost is counted upon entering a cell (excluding the `START` cell), ensuring the total path cost equals `grid.pathCost(path)`.
 
-## Cấu trúc dự án
+## Project Structure
 
 ```text
 src/
 ├── main/java/com/dsa/maze/
-│   ├── Main.java                  # Điểm khởi chạy Swing trên EDT
+│   ├── Main.java                  # Swing application entry point on the EDT
 │   ├── model/                     # Position, CellType, Grid, SolverResult
 │   ├── solver/                    # MazeSolver, StubSolver, BFSSolver, DFSSolver, DijkstraSolver, AStarSolver
 │   ├── generator/                 # MazeGenerator, MapPresets
 │   ├── game/                      # GameEngine, GameState, GameListener, PlayerController
 │   ├── analytics/                 # ComparisonService, ComparisonResult
 │   └── ui/                        # MainFrame, MazePanel, ControlPanel, MetricsPanel, AnimationController, MockDataFactory
-└── test/java/com/dsa/maze/        # Bộ kiểm thử JUnit 5 (model, solver, generator, game, ui, analytics, EdgeCaseTester)
+└── test/java/com/dsa/maze/        # JUnit 5 test suite (model, solver, generator, game, ui, analytics, EdgeCaseTester)
 ```
 
-## Yêu cầu & Cách chạy
+## Requirements & Running
 
-- **Yêu cầu**: JDK 17+, Maven 3.8+
-- **Chạy bộ kiểm thử JUnit 5**:
+- **Requirements**: JDK 17+, Maven 3.8+
+- **Run the JUnit 5 test suite**:
   ```bash
   mvn test
   ```
-- **Khởi chạy ứng dụng Swing**:
+- **Launch the Swing application**:
   ```bash
   mvn exec:java
   ```
 
-## Checklist kiểm thử thủ công giao diện Swing
-1. Mở ứng dụng, nạp lần lượt 4 bản đồ mẫu (`Standard Maze`, `Dead-End Trap`, `Weighted Swamp`, `Blocked Maze`) và chạy thử cả 4 thuật toán (`BFS`, `DFS`, `Dijkstra`, `A*`).
-2. Trên `Weighted Swamp`, bật **Compare 2 Algorithms** (`BFS` vs `A*`): xác nhận 2 bảng chạy song song đồng bộ, `A*` vòng tránh đầm lầy cho `Total Cost` thấp hơn `BFS`.
-3. Trên `Blocked Maze`, xác nhận bảng `Metrics` hiển thị `No Path` và `Total Cost: N/A`.
-4. Nhấn `Play`, kéo thanh tốc độ giữa lúc chạy, nhấn `Pause`, nhấn `Step Forward` từng bước, và nhấn `Reset` (giữ nguyên bản đồ, xóa kết quả cũ).
-5. Vẽ thêm tường/bùn/nước, thử vẽ `WALL` đè lên `START`/`GOAL` (phải bị chặn), thử kéo `START`/`GOAL` sang ô trống khác; xác nhận không thể sửa lưới trong lúc đang `RUNNING` hoặc `PAUSED`.
-6. Sinh mê cung ngẫu nhiên kích thước `51×51` và kiểm tra animation mượt ở tốc độ cao.
-7. Bật `Fog of War (radius 2)` và nhấn `Play Manually`, dùng **WASD / Arrow keys** đi tới `GOAL` và xác nhận hộp thoại so sánh chi phí người chơi với `Dijkstra`.
+## Manual Swing UI Testing Checklist
+1. Launch the application, load each of the 4 preset maps (`Standard Maze`, `Dead-End Trap`, `Weighted Swamp`, `Blocked Maze`), and run all 4 algorithms (`BFS`, `DFS`, `Dijkstra`, `A*`).
+2. On `Weighted Swamp`, enable **Compare 2 Algorithms** (`BFS` vs `A*`): confirm both panels animate in sync and `A*` detours around the swamp with a lower `Total Cost` than `BFS`.
+3. On `Blocked Maze`, confirm the `Metrics` panel displays `No Path` and `Total Cost: N/A`.
+4. Click `Play`, adjust the speed slider mid-run, click `Pause`, step through with `Step Forward`, and click `Reset` (keeping the current map while clearing previous results).
+5. Draw walls/mud/water, attempt to place `WALL` over `START`/`GOAL` (must be blocked), and drag `START`/`GOAL` to other walkable cells; verify editing is disabled during `RUNNING` and `PAUSED`.
+6. Generate a random `51×51` maze and verify smooth animation at high speed.
+7. Enable `Fog of War (radius 2)` and click `Play Manually`, navigate to `GOAL` using **WASD / Arrow keys**, and confirm the completion dialog compares the player's cost with `Dijkstra`.
