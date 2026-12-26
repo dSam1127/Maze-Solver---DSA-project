@@ -30,12 +30,12 @@ src/
 ├── main/java/com/dsa/maze/
 │   ├── Main.java                  # Swing application entry point on the EDT
 │   ├── model/                     # Position, CellType, Grid, SolverResult
-│   ├── solver/                    # MazeSolver, StubSolver, BFSSolver, DFSSolver, DijkstraSolver, AStarSolver
+│   ├── solver/                    # MazeSolver, BFSSolver, DFSSolver, DijkstraSolver, AStarSolver
 │   ├── generator/                 # MazeGenerator, MapPresets
 │   ├── game/                      # GameEngine, GameState, GameListener, PlayerController
 │   ├── analytics/                 # ComparisonService, ComparisonResult
-│   └── ui/                        # MainFrame, MazePanel, ControlPanel, MetricsPanel, AnimationController, MockDataFactory
-└── test/java/com/dsa/maze/        # JUnit 5 test suite (model, solver, generator, game, ui, analytics, EdgeCaseTester)
+│   └── ui/                        # MainFrame, MazePanel, ControlPanel, MetricsPanel, AnimationController
+└── test/java/com/dsa/maze/        # JUnit 5 test suite (model, solver, generator, game, ui, analytics)
 ```
 
 ## Requirements & Running

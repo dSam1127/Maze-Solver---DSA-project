@@ -9,3 +9,6 @@
 # Editor-based HTTP Client requests
 /httpRequests/
 /target/
+.idea/
+*.iml
+.DS_Store
