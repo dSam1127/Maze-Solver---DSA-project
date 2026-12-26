@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class EdgeCaseTester {
+class EdgeCaseTest {
 
     private final BFSSolver bfs = new BFSSolver();
     private final DFSSolver dfs = new DFSSolver();
@@ -152,12 +152,10 @@ class EdgeCaseTester {
             assertEquals(0, cmp.costDiff());
             assertEquals(
                     cmp.first().getNodesExplored() - cmp.second().getNodesExplored(),
-                    cmp.exploredDiff()
-            );
+                    cmp.exploredDiff());
             assertEquals(
                     cmp.first().getExecutionTimeNanos() - cmp.second().getExecutionTimeNanos(),
-                    cmp.timeDiffNanos()
-            );
+                    cmp.timeDiffNanos());
         }
     }
 

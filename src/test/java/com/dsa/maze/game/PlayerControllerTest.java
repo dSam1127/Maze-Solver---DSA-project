@@ -8,7 +8,6 @@ import com.dsa.maze.model.Position;
 import com.dsa.maze.model.SolverResult;
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 
